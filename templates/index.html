@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RPA Automation Dashboard — OrangeHRM</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+<div class="container">
+    <!-- Header -->
+    <header class="header">
+        <div class="header-badge">
+            <i class="fa-solid fa-robot"></i> Python Selenium RPA Solution
+        </div>
+        <h1>RPA Automation Dashboard</h1>
+        <p>Automated OrangeHRM Employee Provisioning & Data Extraction</p>
+    </header>
+
+    <!-- Centered Automation Configuration Card -->
+    <div class="dashboard-centered">
+        <div class="card">
+            <h2 class="card-title"><i class="fa-solid fa-sliders"></i> Automation Configuration</h2>
+            
+            <form id="automationForm" method="POST" action="/">
+                <!-- Section 1: Login Details -->
+                <div style="margin-bottom: 1.5rem;">
+                    <h3 style="font-size: 0.95rem; color: var(--text-secondary); margin-bottom: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em;">
+                        1. OrangeHRM Login Credentials
+                    </h3>
+                    <div class="form-group">
+                        <label for="username"><i class="fa-solid fa-user"></i> Username</label>
+                        <input type="text" id="username" name="username" class="form-control" 
+                               value="{{ form_data.get('username', 'Admin') }}" required placeholder="e.g. Admin">
+                    </div>
+                    <div class="form-group">
+                        <label for="password"><i class="fa-solid fa-lock"></i> Password</label>
+                        <input type="password" id="password" name="password" class="form-control" 
+                               value="{{ form_data.get('password', 'admin123') }}" required placeholder="••••••••">
+                    </div>
+                </div>
+
+                <!-- Section 2: Employee Details -->
+                <div style="margin-bottom: 1.5rem;">
+                    <h3 style="font-size: 0.95rem; color: var(--text-secondary); margin-bottom: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em;">
+                        2. New Employee Information
+                    </h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="first_name"><i class="fa-solid fa-id-card"></i> First Name</label>
+                            <input type="text" id="first_name" name="first_name" class="form-control" 
+                                   value="{{ form_data.get('first_name', 'Payal') }}" required placeholder="e.g. Payal">
+                        </div>
+                        <div class="form-group">
+                            <label for="last_name"><i class="fa-solid fa-id-card"></i> Last Name</label>
+                            <input type="text" id="last_name" name="last_name" class="form-control" 
+                                   value="{{ form_data.get('last_name', 'Yadav') }}" required placeholder="e.g. Yadav">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="employee_id"><i class="fa-solid fa-hashtag"></i> Employee ID</label>
+                        <input type="text" id="employee_id" name="employee_id" class="form-control" 
+                               value="{{ form_data.get('employee_id', 'EMP1001') }}" required placeholder="e.g. EMP1001">
+                    </div>
+                </div>
+
+                <!-- Section 3: Browser Mode & Submit -->
+                <label class="checkbox-group">
+                    <input type="checkbox" id="headless" name="headless">
+                    <span>Run browser in Headless Mode (Background)</span>
+                </label>
+
+                <button type="submit" id="submitBtn" class="btn-submit">
+                    <i class="fa-solid fa-play"></i> RUN AUTOMATION
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Loading State Box -->
+    <div id="loadingBox" class="loading-box">
+        <div class="spinner"></div>
+        <h3>Automation in progress...</h3>
+        <p>Please wait while Python Selenium automates OrangeHRM in the background.</p>
+    </div>
+
+    <!-- Results Section -->
+    <div id="resultsContainer">
+        {% if result %}
+            {% if result.success %}
+                <!-- Success Alert -->
+                <div class="alert alert-success">
+                    <span class="alert-icon"><i class="fa-solid fa-circle-check"></i></span>
+                    <div>
+                        <strong>✓ Automation Completed Successfully</strong>
+                        <p style="margin-top: 4px; font-size: 0.95rem; color: #a7f3d0;">{{ result.message }}</p>
+                    </div>
+                </div>
+
+                <!-- Added Employee Summary Card -->
+                <div class="card" style="margin-bottom: 2rem;">
+                    <h2 class="card-title"><i class="fa-solid fa-user-check"></i> Employee Added Successfully</h2>
+                    
+                    <div class="employee-summary">
+                        <div class="emp-info-item">
+                            <span class="emp-info-label">Full Name</span>
+                            <span class="emp-info-value">{{ result.employee.first_name }} {{ result.employee.last_name }}</span>
+                        </div>
+                        <div class="emp-info-item">
+                            <span class="emp-info-label">Employee ID</span>
+                            <span class="emp-info-value" style="color: #818cf8;">{{ result.employee.employee_id }}</span>
+                        </div>
+                        <div>
+                            <a href="/download-csv" class="csv-btn">
+                                <i class="fa-solid fa-file-csv"></i> Download Extracted CSV
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Extracted Employee Table -->
+                    {% if result.employees %}
+                        <h3 style="font-size: 1rem; color: var(--text-secondary); margin-bottom: 0.75rem;">
+                            Extracted OrangeHRM Employee List Data ({{ result.employees|length }} records)
+                        </h3>
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Employee ID</th>
+                                        <th>First Name</th>
+                                        <th>Last Name</th>
+                                        <th>Job Title</th>
+                                        <th>Employment Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for emp in result.employees %}
+                                        <tr {% if emp.employee_id == result.employee.employee_id %}style="background: rgba(99, 102, 241, 0.15); font-weight: 600;"{% endif %}>
+                                            <td><span class="badge badge-primary">{{ emp.employee_id }}</span></td>
+                                            <td>{{ emp.first_name }}</td>
+                                            <td>{{ emp.last_name }}</td>
+                                            <td>{{ emp.job_title }}</td>
+                                            <td>{{ emp.employment_status }}</td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% endif %}
+                </div>
+            {% else %}
+                <!-- Failure Alert -->
+                <div class="alert alert-failure">
+                    <span class="alert-icon"><i class="fa-solid fa-triangle-exclamation"></i></span>
+                    <div>
+                        <strong>✗ Automation Failed</strong>
+                        <p style="margin-top: 4px; font-size: 0.95rem; color: #fca5a5;">{{ result.message }}</p>
+                    </div>
+                </div>
+            {% endif %}
+        {% endif %}
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>Dashboard-Driven RPA Automation Assignment &copy; 2026 — Built with Python, Flask & Selenium</p>
+    </footer>
+</div>
+
+<script>
+    document.getElementById('automationForm').addEventListener('submit', function(e) {
+        // Show loading state when submitting
+        document.getElementById('loadingBox').style.display = 'block';
+        document.getElementById('submitBtn').disabled = true;
+        document.getElementById('submitBtn').innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Running Automation...';
+        
+        // Scroll to loading indicator
+        document.getElementById('loadingBox').scrollIntoView({ behavior: 'smooth' });
+    });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,28 @@
+# Python bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Environments
+.venv/
+venv/
+ENV/
+env/
+
+# Environment variables
+.env
+
+# Logs and generated data
+logs/*.log
+!logs/.gitkeep
+
+data/*.csv
+!data/.gitkeep
+
+screenshots/*.png
+!screenshots/.gitkeep
+
+# IDE / Editor files
+.vscode/
+.idea/
+*.swp
